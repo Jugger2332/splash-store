@@ -8,109 +8,347 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
-      background: radial-gradient(circle at 50% 0%, #1d1226 0%, #0a0b10 68%);
+      background: #0d0f17;
       color: #e6edf3;
       line-height: 1.6;
-      padding: 20px;
       min-height: 100vh;
-      overflow-x: hidden;
       position: relative;
+      overflow-x: hidden;
     }
-    #sakura-canvas {
+    .bg-glow {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
+      inset: 0;
       pointer-events: none;
       z-index: 0;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(255, 118, 168, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(255, 118, 168, 0.14), transparent 36%),
+        radial-gradient(circle at 50% 55%, rgba(138, 79, 255, 0.07), transparent 55%);
     }
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
+    .sakura-layer {
+      position: fixed;
+      top: 56px;
+      left: 0;
+      right: 0;
+      height: 360px;
+      pointer-events: none;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+    }
+    .sakura-branch {
+      width: 390px;
+      max-width: 44vw;
+      height: auto;
+      filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.45));
+    }
+    .sakura-branch.right {
+      transform: scaleX(-1);
+    }
+    #petals {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .topbar {
       position: relative;
-      z-index: 2;
-    }
-    header {
+      z-index: 3;
+      background: rgba(15, 17, 26, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 14px 32px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 20px 0;
-      border-bottom: 1px solid rgba(255, 143, 185, 0.16);
     }
     .logo {
-      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 16px;
       font-weight: 800;
-      letter-spacing: 1px;
-      color: #ff8ab8;
-      text-shadow: 0 0 18px rgba(255, 126, 182, 0.45);
+      letter-spacing: 1.5px;
+      color: #ffffff;
+    }
+    .logo-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #ff6b9d, #e8437a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(255, 107, 157, 0.4);
     }
     .badge {
-      background: rgba(22, 27, 38, 0.78);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 143, 185, 0.22);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       padding: 6px 14px;
       border-radius: 20px;
-      font-size: 13px;
-      color: #b4bcd0;
+      font-size: 12px;
+      color: #c9d1d9;
+      font-weight: 500;
     }
-    .hero { text-align: center; padding: 48px 16px 32px; }
-    .hero h1 { font-size: 34px; margin-bottom: 10px; color: #ffffff; text-shadow: 0 2px 24px rgba(0, 0, 0, 0.65); }
-    .hero p { color: #a1aab8; font-size: 16px; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 24px 0 48px; }
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .hero {
+      text-align: center;
+      padding: 64px 16px 42px;
+    }
+    .hero h1 {
+      font-size: 36px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #ffffff;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+    }
+    .hero p {
+      color: #9ba3b4;
+      font-size: 15px;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 24px;
+      margin: 10px 0 44px;
+    }
     .card {
-      background: rgba(17, 20, 29, 0.76);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 150, 190, 0.16);
-      border-radius: 16px;
-      padding: 24px;
+      background: rgba(20, 23, 34, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 26px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
-    .card-top { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
-    .card-top img { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; }
-    .card h2 { font-size: 22px; color: #fff; }
-    .card .sub { font-size: 13px; color: #ff8ab8; }
-    .card p { color: #a5aec0; font-size: 14px; margin-bottom: 20px; }
-    .btns { display: flex; flex-direction: column; gap: 10px; }
-    .btn { display: block; text-align: center; padding: 12px 16px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 14px; transition: 0.2s; }
-    .btn-primary { background: linear-gradient(135deg, #ff5e9c, #8a4fff); color: #fff; box-shadow: 0 4px 16px rgba(255, 94, 156, 0.25); }
-    .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
-    .btn-secondary { background: rgba(27, 32, 48, 0.85); color: #e6edf3; border: 1px solid #2d3548; }
-    .btn-secondary:hover { background: #242b3f; }
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .card-top img {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      object-fit: cover;
+      background: #181c28;
+    }
+    .card h2 {
+      font-size: 20px;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .card .sub {
+      font-size: 12px;
+      color: #8b949e;
+      margin-top: 2px;
+    }
+    .card p {
+      color: #9ba3b4;
+      font-size: 13.5px;
+      margin-bottom: 22px;
+      line-height: 1.55;
+    }
+    .btns {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn {
+      display: block;
+      text-align: center;
+      padding: 13px 16px;
+      border-radius: 11px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13.5px;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.94;
+    }
+    .btn-pink {
+      background: linear-gradient(90deg, #ff5e8e, #ff7aa2);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(255, 94, 142, 0.3);
+    }
+    .btn-purple {
+      background: linear-gradient(90deg, #6c47ff, #8c52ff);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(108, 71, 255, 0.3);
+    }
+    .btn-dark {
+      background: rgba(255, 255, 255, 0.06);
+      color: #e6edf3;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .btn-dark:hover {
+      background: rgba(255, 255, 255, 0.11);
+    }
     .guide {
-      background: rgba(17, 20, 29, 0.76);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 150, 190, 0.16);
-      border-radius: 16px;
+      background: rgba(20, 23, 34, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
       padding: 28px;
-      margin-bottom: 40px;
+      margin-bottom: 44px;
     }
-    .guide h2 { font-size: 22px; margin-bottom: 6px; }
-    .guide > p { color: #8b949e; font-size: 14px; margin-bottom: 24px; }
-    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
-    .step-box h3 { font-size: 16px; color: #ff8ab8; margin-bottom: 12px; }
-    .step-box ol { padding-left: 20px; color: #c9d1d9; font-size: 14px; }
-    .step-box li { margin-bottom: 8px; }
-    footer { text-align: center; padding: 20px 0; color: #7d8590; font-size: 13px; border-top: 1px solid rgba(255, 143, 185, 0.14); }
+    .guide h2 {
+      font-size: 20px;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+    .guide > p {
+      color: #8b949e;
+      font-size: 13.5px;
+      margin-bottom: 24px;
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .step-box {
+      background: rgba(13, 15, 23, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .step-box h3 {
+      font-size: 15px;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+    .step-box ol {
+      padding-left: 18px;
+      color: #9ba3b4;
+      font-size: 13px;
+    }
+    .step-box li {
+      margin-bottom: 8px;
+    }
+    .step-box strong {
+      color: #e6edf3;
+    }
+    footer {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 24px 0 32px;
+      color: #6e7681;
+      font-size: 12.5px;
+    }
+    @media (max-width: 680px) {
+      .topbar { padding: 12px 16px; }
+      .hero h1 { font-size: 26px; }
+      .sakura-branch { width: 220px; }
+    }
   </style>
 </head>
 <body>
-  <canvas id="sakura-canvas"></canvas>
+  <div class="bg-glow"></div>
+  <canvas id="petals"></canvas>
+
+  <svg style="display:none;" aria-hidden="true">
+    <defs>
+      <radialGradient id="blossomGrad" cx="50%" cy="50%" r="55%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="55%" stop-color="#ffd1e3"/>
+        <stop offset="100%" stop-color="#ff85b3"/>
+      </radialGradient>
+      <g id="sakuraFlower">
+        <path d="M0,-4 C-8,-14 -16,-32 0,-42 C16,-32 8,-14 0,-4 Z" fill="url(#blossomGrad)"/>
+        <path d="M0,-4 C-8,-14 -16,-32 0,-42 C16,-32 8,-14 0,-4 Z" fill="url(#blossomGrad)" transform="rotate(72)"/>
+        <path d="M0,-4 C-8,-14 -16,-32 0,-42 C16,-32 8,-14 0,-4 Z" fill="url(#blossomGrad)" transform="rotate(144)"/>
+        <path d="M0,-4 C-8,-14 -16,-32 0,-42 C16,-32 8,-14 0,-4 Z" fill="url(#blossomGrad)" transform="rotate(216)"/>
+        <path d="M0,-4 C-8,-14 -16,-32 0,-42 C16,-32 8,-14 0,-4 Z" fill="url(#blossomGrad)" transform="rotate(288)"/>
+        <circle cx="0" cy="0" r="5" fill="#d93870"/>
+        <g stroke="#ff5c93" stroke-width="1.4" stroke-linecap="round">
+          <line x1="0" y1="0" x2="0" y2="-13"/>
+          <line x1="0" y1="0" x2="12" y2="-4"/>
+          <line x1="0" y1="0" x2="8" y2="11"/>
+          <line x1="0" y1="0" x2="-8" y2="11"/>
+          <line x1="0" y1="0" x2="-12" y2="-4"/>
+        </g>
+        <g fill="#ffe6f0">
+          <circle cx="0" cy="-14" r="1.6"/>
+          <circle cx="13" cy="-4.5" r="1.6"/>
+          <circle cx="8.5" cy="11.5" r="1.6"/>
+          <circle cx="-8.5" cy="11.5" r="1.6"/>
+          <circle cx="-13" cy="-4.5" r="1.6"/>
+        </g>
+      </g>
+    </defs>
+  </svg>
+
+  <div class="sakura-layer">
+    <svg class="sakura-branch left" viewBox="0 0 420 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M-10,12 C95,28 190,62 295,128 C335,153 365,172 390,185" stroke="#2c1d27" stroke-width="11" stroke-linecap="round"/>
+      <path d="M105,40 C165,85 205,135 235,195" stroke="#2c1d27" stroke-width="7" stroke-linecap="round"/>
+      <path d="M185,68 C240,52 290,46 340,48" stroke="#2c1d27" stroke-width="6" stroke-linecap="round"/>
+      <path d="M55,26 C85,78 98,125 102,175" stroke="#2c1d27" stroke-width="6" stroke-linecap="round"/>
+      <use href="#sakuraFlower" transform="translate(88, 34) scale(0.72)"/>
+      <use href="#sakuraFlower" transform="translate(152, 54) scale(0.78) rotate(18)"/>
+      <use href="#sakuraFlower" transform="translate(222, 62) scale(0.68) rotate(-15)"/>
+      <use href="#sakuraFlower" transform="translate(285, 50) scale(0.75) rotate(25)"/>
+      <use href="#sakuraFlower" transform="translate(342, 48) scale(0.62) rotate(10)"/>
+      <use href="#sakuraFlower" transform="translate(256, 108) scale(0.82) rotate(-20)"/>
+      <use href="#sakuraFlower" transform="translate(318, 138) scale(0.74) rotate(32)"/>
+      <use href="#sakuraFlower" transform="translate(382, 178) scale(0.65) rotate(12)"/>
+      <use href="#sakuraFlower" transform="translate(162, 104) scale(0.76) rotate(40)"/>
+      <use href="#sakuraFlower" transform="translate(208, 152) scale(0.72) rotate(-10)"/>
+      <use href="#sakuraFlower" transform="translate(236, 196) scale(0.60) rotate(22)"/>
+      <use href="#sakuraFlower" transform="translate(76, 86) scale(0.70) rotate(-28)"/>
+      <use href="#sakuraFlower" transform="translate(98, 146) scale(0.66) rotate(15)"/>
+      <use href="#sakuraFlower" transform="translate(36, 48) scale(0.64) rotate(35)"/>
+    </svg>
+
+    <svg class="sakura-branch right" viewBox="0 0 420 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M-10,12 C95,28 190,62 295,128 C335,153 365,172 390,185" stroke="#2c1d27" stroke-width="11" stroke-linecap="round"/>
+      <path d="M105,40 C165,85 205,135 235,195" stroke="#2c1d27" stroke-width="7" stroke-linecap="round"/>
+      <path d="M185,68 C240,52 290,46 340,48" stroke="#2c1d27" stroke-width="6" stroke-linecap="round"/>
+      <path d="M55,26 C85,78 98,125 102,175" stroke="#2c1d27" stroke-width="6" stroke-linecap="round"/>
+      <use href="#sakuraFlower" transform="translate(88, 34) scale(0.72)"/>
+      <use href="#sakuraFlower" transform="translate(152, 54) scale(0.78) rotate(18)"/>
+      <use href="#sakuraFlower" transform="translate(222, 62) scale(0.68) rotate(-15)"/>
+      <use href="#sakuraFlower" transform="translate(285, 50) scale(0.75) rotate(25)"/>
+      <use href="#sakuraFlower" transform="translate(342, 48) scale(0.62) rotate(10)"/>
+      <use href="#sakuraFlower" transform="translate(256, 108) scale(0.82) rotate(-20)"/>
+      <use href="#sakuraFlower" transform="translate(318, 138) scale(0.74) rotate(32)"/>
+      <use href="#sakuraFlower" transform="translate(382, 178) scale(0.65) rotate(12)"/>
+      <use href="#sakuraFlower" transform="translate(162, 104) scale(0.76) rotate(40)"/>
+      <use href="#sakuraFlower" transform="translate(208, 152) scale(0.72) rotate(-10)"/>
+      <use href="#sakuraFlower" transform="translate(236, 196) scale(0.60) rotate(22)"/>
+      <use href="#sakuraFlower" transform="translate(76, 86) scale(0.70) rotate(-28)"/>
+      <use href="#sakuraFlower" transform="translate(98, 146) scale(0.66) rotate(15)"/>
+      <use href="#sakuraFlower" transform="translate(36, 48) scale(0.64) rotate(35)"/>
+    </svg>
+  </div>
+
+  <header class="topbar">
+    <div class="logo">
+      <div class="logo-badge">桜</div>
+      <span>SPLASH STORE</span>
+    </div>
+    <div class="badge">Windows x64 &amp; Android</div>
+  </header>
 
   <div class="container">
-    <header>
-      <div class="logo">桜 SPLASH STORE</div>
-      <div class="badge">Windows x64 &amp; Android</div>
-    </header>
-
     <section class="hero">
       <h1>Центр загрузки приложений</h1>
-      <p>Актуальные релизы, прямые архивы и быстрая установка на компьютер или смартфон</p>
+      <p>Актуальные релизы, прямые архивы и инструкции по установке наших проектов</p>
     </section>
 
     <section class="cards">
@@ -120,14 +358,14 @@
             <img src="./vgramm_icon.png" alt="Vgramm">
             <div>
               <h2>Vgramm</h2>
-              <div class="sub">Windows x64 &amp; Android</div>
+              <div class="sub">Windows x64 &amp; Android • Облачный мессенджер</div>
             </div>
           </div>
-          <p>Анонимный мессенджер, работающий без VPN.</p>
+          <p>Быстрый мессенджер с облачной синхронизацией, аудио- и видеозвонками, 3D-подарками, кастомизацией чатов и защитой входа по PIN-коду.</p>
         </div>
         <div class="btns">
-          <a class="btn btn-primary" href="https://github.com/Jugger2332/splash-store/releases/download/v1.0/vgramm_Setup.zip">Скачать Vgramm (Windows ZIP)</a>
-          <a class="btn btn-secondary" href="https://github.com/Jugger2332/splash-store/releases/download/v1.0/vgramm.zip">Скачать Vgramm (Android ZIP)</a>
+          <a class="btn btn-pink" href="https://github.com/Jugger2332/splash-store/releases/download/v1.0/vgramm_Setup.zip">Скачать Vgramm (Windows ZIP)</a>
+          <a class="btn btn-dark" href="https://github.com/Jugger2332/splash-store/releases/download/v1.0/vgramm.zip">Скачать Vgramm (Android ZIP)</a>
         </div>
       </div>
 
@@ -137,13 +375,13 @@
             <img src="./hook_icon.png" alt="Hook">
             <div>
               <h2>Hook</h2>
-              <div class="sub">Windows x64</div>
+              <div class="sub">Windows x64 • Голосовой мессенджер</div>
             </div>
           </div>
-          <p>Голосовая связь, серверы и общение в стиле Discord, работающее без VPN.</p>
+          <p>Лёгкий и производительный голосовой мессенджер с серверами, демонстрацией экрана и чистым звуком без задержек.</p>
         </div>
         <div class="btns">
-          <a class="btn btn-primary" href="./Hook_0.1.3_x64-setup.zip">Скачать Hook (Windows ZIP)</a>
+          <a class="btn btn-purple" href="./Hook_0.1.3_x64-setup.zip">Скачать Hook (Windows ZIP)</a>
         </div>
       </div>
     </section>
@@ -175,7 +413,7 @@
         <div class="step-box">
           <h3>Hook для Windows (ПК)</h3>
           <ol>
-            <li>Скачайте архив <strong>Hook</strong> по кнопке выше.</li>
+            <li>Скачайте архив <strong>Hook_0.1.3_x64-setup.zip</strong> по кнопке выше.</li>
             <li>Распакуйте ZIP-архив в любую удобную папку.</li>
             <li>Запустите установщик <strong>.exe</strong> (при окне SmartScreen нажмите <em>«Подробнее» → «Выполнить в любом случае»</em>).</li>
             <li>Введите код доступа, войдите в аккаунт или зарегистрируйтесь.</li>
@@ -183,245 +421,62 @@
         </div>
       </div>
     </section>
-
-    <footer>
-      © 2026 SPLASH STORE • 桜エディション. Все права защищены.
-    </footer>
   </div>
 
+  <footer>
+    © 2026 SPLASH STORE • 桜エディション. Все права защищены.
+  </footer>
+
   <script>
-    const canvas = document.getElementById('sakura-canvas');
+    const canvas = document.getElementById('petals');
     const ctx = canvas.getContext('2d');
-    let W, H, trees = [], petals = [], spawnPoints = [];
-
-    function seededRandom(seed) {
-      let s = seed % 2147483647;
-      if (s <= 0) s += 2147483646;
-      return function() {
-        s = s * 16807 % 2147483647;
-        return (s - 1) / 2147483646;
-      };
-    }
-
-    function buildTree(side, w, h) {
-      const rand = seededRandom(side === 'left' ? 1337 : 9001);
-      const branches = [];
-      const blossoms = [];
-      const scale = Math.min(w / 1440, h / 900);
-      const s = Math.max(0.55, Math.min(1.15, scale));
-
-      const startX = side === 'left' ? -25 * s : w + 25 * s;
-      const startY = h + 15;
-      const baseAngle = side === 'left' ? -1.16 : -Math.PI + 1.16;
-      const baseLen = 210 * s;
-      const baseWidth = 26 * s;
-
-      function grow(x, y, angle, len, width, depth) {
-        const endX = x + Math.cos(angle) * len;
-        const endY = y + Math.sin(angle) * len;
-        const midX = (x + endX) / 2 + (rand() - 0.5) * len * 0.18;
-        const midY = (y + endY) / 2 + (rand() - 0.5) * len * 0.14;
-
-        branches.push({ x1: x, y1: y, cx: midX, cy: midY, x2: endX, y2: endY, width, depth });
-
-        if (depth >= 3) {
-          const clusterCount = depth >= 5 ? 6 : 3;
-          for (let i = 0; i < clusterCount; i++) {
-            const bx = endX + (rand() - 0.5) * 44 * s;
-            const by = endY + (rand() - 0.5) * 38 * s;
-            blossoms.push({
-              x: bx,
-              y: by,
-              size: (11 + rand() * 11) * s,
-              rot: rand() * Math.PI * 2,
-              hue: rand() > 0.35 ? 0 : 1,
-              phase: rand() * Math.PI * 2
-            });
-            if (rand() > 0.45) spawnPoints.push({ x: bx, y: by });
-          }
-        }
-
-        if (depth < 6) {
-          const spread = 0.36 + rand() * 0.16;
-          const inwardBias = side === 'left' ? 0.06 : -0.06;
-          grow(endX, endY, angle - spread + inwardBias, len * (0.74 + rand() * 0.1), width * 0.66, depth + 1);
-          grow(endX, endY, angle + spread + inwardBias, len * (0.74 + rand() * 0.1), width * 0.66, depth + 1);
-          if (depth < 4 && rand() > 0.35) {
-            grow(endX, endY, angle + (rand() - 0.5) * 0.25 + inwardBias, len * 0.68, width * 0.58, depth + 1);
-          }
-        }
-      }
-
-      grow(startX, startY, baseAngle, baseLen, baseWidth, 0);
-      return { side, branches, blossoms, baseX: startX, baseY: startY };
-    }
-
-    function drawFlower(x, y, size, rot, hue, time, phase) {
-      const swayX = Math.sin(time * 0.0012 + phase) * 2.5;
-      const swayY = Math.cos(time * 0.001 + phase) * 1.8;
-
-      ctx.save();
-      ctx.translate(x + swayX, y + swayY);
-      ctx.rotate(rot + Math.sin(time * 0.0008 + phase) * 0.08);
-
-      // Мягкое свечение соцветия
-      const glow = ctx.createRadialGradient(0, 0, size * 0.1, 0, 0, size * 1.45);
-      glow.addColorStop(0, hue === 0 ? 'rgba(255, 165, 200, 0.22)' : 'rgba(255, 205, 225, 0.20)');
-      glow.addColorStop(1, 'rgba(255, 130, 180, 0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(0, 0, size * 1.45, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 5 реалистичных лепестков цветка сакуры с выемкой на кончике
-      for (let i = 0; i < 5; i++) {
-        ctx.save();
-        ctx.rotate((i * Math.PI * 2) / 5);
-
-        const grad = ctx.createLinearGradient(0, 0, 0, -size);
-        if (hue === 0) {
-          grad.addColorStop(0, '#d94b82');
-          grad.addColorStop(0.45, '#ff8fb8');
-          grad.addColorStop(1, '#ffd9e8');
-        } else {
-          grad.addColorStop(0, '#e35d93');
-          grad.addColorStop(0.5, '#ffa6c9');
-          grad.addColorStop(1, '#fff0f6');
-        }
-
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.bezierCurveTo(-size * 0.42, -size * 0.25, -size * 0.46, -size * 0.85, -size * 0.12, -size);
-        ctx.lineTo(0, -size * 0.86);
-        ctx.lineTo(size * 0.12, -size);
-        ctx.bezierCurveTo(size * 0.46, -size * 0.85, size * 0.42, -size * 0.25, 0, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // Тычинки в центре
-      ctx.fillStyle = '#9e1f52';
-      ctx.beginPath();
-      ctx.arc(0, 0, size * 0.14, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-    }
-
-    function drawTree(tree, time) {
-      const wind = Math.sin(time * 0.0009 + (tree.side === 'left' ? 0 : 2)) * 0.014;
-      ctx.save();
-      ctx.translate(tree.baseX, tree.baseY);
-      ctx.rotate(wind);
-      ctx.translate(-tree.baseX, -tree.baseY);
-
-      // Ветки с фактурой тёмной коры и тёплым контурным бликом
-      for (const b of tree.branches) {
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = '#1c1218';
-        ctx.lineWidth = b.width;
-        ctx.beginPath();
-        ctx.moveTo(b.x1, b.y1);
-        ctx.quadraticCurveTo(b.cx, b.cy, b.x2, b.y2);
-        ctx.stroke();
-
-        // Тонкий розоватый отсвет коры от цветов
-        ctx.strokeStyle = 'rgba(255, 145, 185, 0.14)';
-        ctx.lineWidth = Math.max(1, b.width * 0.25);
-        ctx.beginPath();
-        ctx.moveTo(b.x1 + 1, b.y1);
-        ctx.quadraticCurveTo(b.cx + 1, b.cy, b.x2 + 1, b.y2);
-        ctx.stroke();
-      }
-
-      // Соцветия
-      for (const f of tree.blossoms) {
-        drawFlower(f.x, f.y, f.size, f.rot, f.hue, time, f.phase);
-      }
-
-      ctx.restore();
-    }
-
-    class Petal {
-      constructor(initial) {
-        this.reset(initial);
-      }
-      reset(initial) {
-        if (spawnPoints.length > 0 && Math.random() > 0.25) {
-          const sp = spawnPoints[Math.floor(Math.random() * spawnPoints.length)];
-          this.x = sp.x + (Math.random() - 0.5) * 40;
-          this.y = initial ? Math.random() * H : sp.y;
-        } else {
-          this.x = Math.random() * W;
-          this.y = initial ? Math.random() * H : -20;
-        }
-        this.size = 5.5 + Math.random() * 6.5;
-        this.speedY = 0.55 + Math.random() * 1.05;
-        this.speedX = (Math.random() - 0.5) * 0.7;
-        this.swing = Math.random() * Math.PI * 2;
-        this.swingSpeed = 0.015 + Math.random() * 0.02;
-        this.rot = Math.random() * Math.PI * 2;
-        this.rotSpeed = (Math.random() - 0.5) * 0.035;
-        this.flip = Math.random() * Math.PI;
-        this.flipSpeed = 0.02 + Math.random() * 0.03;
-        this.alpha = 0.55 + Math.random() * 0.4;
-      }
-      update() {
-        this.swing += this.swingSpeed;
-        this.x += this.speedX + Math.sin(this.swing) * 0.85;
-        this.y += this.speedY;
-        this.rot += this.rotSpeed;
-        this.flip += this.flipSpeed;
-        if (this.y > H + 25 || this.x < -40 || this.x > W + 40) {
-          this.reset(false);
-        }
-      }
-      draw() {
-        ctx.save();
-        ctx.translate(this.x, this.y);
-        ctx.rotate(this.rot);
-        ctx.scale(1, 0.45 + Math.abs(Math.sin(this.flip)) * 0.55);
-        ctx.globalAlpha = this.alpha;
-
-        const g = ctx.createLinearGradient(0, -this.size, 0, this.size);
-        g.addColorStop(0, '#ffd6e7');
-        g.addColorStop(1, '#ff7eb3');
-        ctx.fillStyle = g;
-
-        ctx.beginPath();
-        ctx.moveTo(0, -this.size);
-        ctx.bezierCurveTo(this.size * 0.8, -this.size * 0.5, this.size * 0.8, this.size * 0.6, 0, this.size);
-        ctx.bezierCurveTo(-this.size * 0.8, this.size * 0.6, -this.size * 0.8, -this.size * 0.5, 0, -this.size);
-        ctx.fill();
-        ctx.restore();
-      }
-    }
+    let w, h, petals = [];
 
     function resize() {
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
-      spawnPoints = [];
-      trees = [buildTree('left', W, H), buildTree('right', W, H)];
-      if (petals.length === 0) {
-        for (let i = 0; i < 55; i++) petals.push(new Petal(true));
-      }
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
     }
-
     window.addEventListener('resize', resize);
     resize();
 
-    function animate(time) {
-      ctx.clearRect(0, 0, W, H);
-      for (const tree of trees) drawTree(tree, time);
+    for (let i = 0; i < 24; i++) {
+      petals.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        size: 5 + Math.random() * 6,
+        speedY: 0.4 + Math.random() * 0.7,
+        speedX: -0.3 + Math.random() * 0.6,
+        angle: Math.random() * Math.PI * 2,
+        spin: -0.02 + Math.random() * 0.04,
+        alpha: 0.35 + Math.random() * 0.45
+      });
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, w, h);
       for (const p of petals) {
-        p.update();
-        p.draw();
+        p.y += p.speedY;
+        p.x += p.speedX + Math.sin(p.angle) * 0.3;
+        p.angle += p.spin;
+        if (p.y > h + 20) { p.y = -20; p.x = Math.random() * w; }
+        if (p.x > w + 20) p.x = -20;
+        if (p.x < -20) p.x = w + 20;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = '#ff9ec2';
+        ctx.beginPath();
+        ctx.moveTo(0, -p.size);
+        ctx.bezierCurveTo(p.size, -p.size * 0.5, p.size, p.size * 0.7, 0, p.size);
+        ctx.bezierCurveTo(-p.size, p.size * 0.7, -p.size, -p.size * 0.5, 0, -p.size);
+        ctx.fill();
+        ctx.restore();
       }
       requestAnimationFrame(animate);
     }
-    requestAnimationFrame(animate);
+    animate();
   </script>
 </body>
 </html>
